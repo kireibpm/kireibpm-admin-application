@@ -15,13 +15,13 @@
     <artifactId>bonita-admin-application-sp</artifactId>
     <packaging>pom</packaging>
 
-    <name>Bonita Administrator Application</name>
-    <description>This application allows to deploy and manage all the elements of Bonita projects.</description>
+    <name>KireiBPM Administrator Application</name>
+    <description>This application allows to deploy and manage all the elements of KireiBPM projects.</description>
 
     <licenses>
         <license>
-            <name>Bonitasoft Software License</name>
-            <url>http://www.bonitasoft.com</url>
+            <name>KireiBPM Software License</name>
+            <url>https://github.com/kireibpm</url>
         </license>
     </licenses>
 
@@ -43,13 +43,13 @@
             <type>zip</type>
         </dependency>
         <dependency>
-            <groupId>org.bonitasoft.web.page</groupId>
+            <groupId>org.kireibpm.web.page</groupId>
             <artifactId>page-admin-monitoring</artifactId>
             <version>${project.version}</version>
             <type>zip</type>
         </dependency>
         <dependency>
-            <groupId>org.bonitasoft.web.page</groupId>
+            <groupId>org.kireibpm.web.page</groupId>
             <artifactId>page-admin-license</artifactId>
             <version>${project.version}</version>
             <!-- already provided by the non modifiable super admin app -->

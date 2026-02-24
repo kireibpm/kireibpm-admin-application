@@ -27,7 +27,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          repository: bonitasoft/bonita-admin-application
+          repository: kireibpm/kireibpm-admin-application
           token: ${{ secrets.BONITA_CI_PAT }}
           ref: ${{ inputs.ref }}
 
@@ -64,5 +64,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.BONITA_CI_PAT }}
         run: |
-          gh release upload ${{ inputs.ref }} ./community/target/bonita-admin-application-${{ inputs.ref }}.bos --repo bonitasoft/bonita-admin-application
-          gh release upload ${{ inputs.ref }} ./subscription/target/bonita-admin-application-sp-${{ inputs.ref }}.bos --repo bonitasoft/bonita-admin-application
+          gh release upload ${{ inputs.ref }} ./community/target/bonita-admin-application-${{ inputs.ref }}.bos --repo kireibpm/kireibpm-admin-application
+          gh release upload ${{ inputs.ref }} ./subscription/target/bonita-admin-application-sp-${{ inputs.ref }}.bos --repo kireibpm/kireibpm-admin-application
