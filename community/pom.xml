@@ -440,6 +440,58 @@
                 <artifactId>gmavenplus-plugin</artifactId>
                 <executions>
                     <execution>
+                        <id>check-admin-page-names</id>
+                        <phase>verify</phase>
+                        <inherited>false</inherited>
+                        <configuration>
+                            <scripts>
+                                <script><![CDATA[
+                                def project = properties.project
+                                def pages = project.artifacts.findAll {
+                                    it.groupId == 'org.kireibpm.web.page' && it.artifactId.startsWith('page-admin-') && it.type == 'zip'
+                                }.collectEntries { artifact ->
+                                    def archive = new java.util.zip.ZipFile(artifact.file)
+                                    try {
+                                        def entry = archive.getEntry('page.properties')
+                                        assert entry != null : "Missing page.properties in ${artifact.file}"
+                                        def pageProperties = new Properties()
+                                        archive.getInputStream(entry).withCloseable { pageProperties.load(it) }
+                                        def name = pageProperties.getProperty('name')
+                                        assert name : "Missing page name in ${artifact.file}"
+                                        [(artifact.artifactId - 'page-'): name]
+                                    } finally {
+                                        archive.close()
+                                    }
+                                }
+                                def applicationFile = new File(project.build.directory, "${project.artifactId}-${project.version}-application.zip")
+                                def applicationArchive = new java.util.zip.ZipFile(applicationFile)
+                                try {
+                                    def entry = applicationArchive.getEntry('applications/bonita-admin-application.xml')
+                                    assert entry != null : "Missing application descriptor in ${applicationFile}"
+                                    def factory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+                                    factory.setNamespaceAware(true)
+                                    def document = applicationArchive.getInputStream(entry).withCloseable { factory.newDocumentBuilder().parse(it) }
+                                    def entries = document.getElementsByTagNameNS('*', 'applicationPage')
+                                    def seen = [] as Set
+                                    for (int index = 0; index < entries.length; index++) {
+                                        def page = entries.item(index)
+                                        def token = page.getAttribute('token')
+                                        assert seen.add(token) : "Duplicate application page token ${token}"
+                                        assert pages.containsKey(token) : "No page artifact for ${token}"
+                                        assert page.getAttribute('customPage') == pages[token] : "Wrong page name for ${token}: ${page.getAttribute('customPage')}, expected ${pages[token]}"
+                                    }
+                                    assert seen == pages.keySet() : "Descriptor and page artifact tokens differ: ${seen} vs ${pages.keySet()}"
+                                } finally {
+                                    applicationArchive.close()
+                                }
+                              ]]></script>
+                            </scripts>
+                        </configuration>
+                        <goals>
+                            <goal>execute</goal>
+                        </goals>
+                    </execution>
+                    <execution>
                         <id>bos-extension</id>
                         <phase>package</phase>
                         <configuration>
